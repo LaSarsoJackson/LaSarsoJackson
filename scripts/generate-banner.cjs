@@ -16,13 +16,25 @@ const phase = random() * Math.PI * 2;
 const centerX = 865 + random() * 125;
 const centerY = 75 + random() * 100;
 
+// Each contour follows the same directions and waves at a different radius.
+const contourSamples = Array.from({ length: 181 }, (_, step) => {
+  const angle = step * Math.PI / 90;
+  return {
+    cos: Math.cos(angle),
+    sin: Math.sin(angle),
+    thirdHarmonic: 8 * Math.sin(angle * 3 + phase),
+    fifthHarmonic: 5 * Math.cos(angle * 5 - phase),
+  };
+});
+
 for (let ring = 0; ring < 24; ring++) {
-  const points = [];
-  for (let k = 0; k <= 180; k++) {
-    const angle = k * Math.PI / 90;
-    const r = 33 + ring * 17 + 8 * Math.sin(angle * 3 + phase) + 5 * Math.cos(angle * 5 - phase);
-    points.push(`${k ? 'L' : 'M'}${f(centerX + Math.cos(angle) * r * 1.33)},${f(centerY + Math.sin(angle) * r * .71)}`);
-  }
+  const baseRadius = 33 + ring * 17;
+  const points = contourSamples.map(({ cos, sin, thirdHarmonic, fifthHarmonic }, step) => {
+    const radius = baseRadius + thirdHarmonic + fifthHarmonic;
+    const x = f(centerX + cos * radius * 1.33);
+    const y = f(centerY + sin * radius * .71);
+    return `${step ? 'L' : 'M'}${x},${y}`;
+  });
   elements.push(`<path d="${points.join(' ')}Z" fill="none" stroke="${stroke}" stroke-width="${ring % 5 === 0 ? 1.5 : .8}" opacity="${ring % 5 === 0 ? .43 : .24}"/>`);
 }
 
